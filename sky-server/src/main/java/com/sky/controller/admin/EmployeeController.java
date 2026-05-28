@@ -76,18 +76,18 @@ public class EmployeeController {
 
     @PostMapping
     @ApiOperation("新增员工")
-    public Result save(@RequestBody EmployeeDTO employeeDTO)
-    {
-        log.info("新增员工：{}",employeeDTO);
-        System.out.println("当前的现场id"+Thread.currentThread().getId());
+    public Result save(@RequestBody EmployeeDTO employeeDTO) {
+        log.info("新增员工：{}", employeeDTO);
+        System.out.println("当前的现场id" + Thread.currentThread().getId());
         employeeService.save(employeeDTO);
         return null;
 
     }
+
     @GetMapping("/page")
     @ApiOperation("员工分页查询")
-    public Result<PageResult> page(EmployeePageQueryDTO employeePageQueryDTO){
-        log.info("员工分页查询,参数为：{}",employeePageQueryDTO);
+    public Result<PageResult> page(EmployeePageQueryDTO employeePageQueryDTO) {
+        log.info("员工分页查询,参数为：{}", employeePageQueryDTO);
         PageResult pageResult = employeeService.pageQuery(employeePageQueryDTO);
         return Result.success(pageResult);
     }
@@ -95,11 +95,25 @@ public class EmployeeController {
     //员工状态禁用或启用
     @PostMapping("/status/{status}")
     @ApiOperation("员工状态禁用或启用")
-    public Result statetOrStop(@PathVariable Integer status,Long id)
-    {
-        log.info("员工状态禁用或启用：{},{}",status,id);
-        employeeService.startOrStop(status,id);
+    public Result statetOrStop(@PathVariable Integer status, Long id) {
+        log.info("员工状态禁用或启用：{},{}", status, id);
+        employeeService.startOrStop(status, id);
         return Result.success();
 
+    }
+
+    @GetMapping("/{id}")
+    @ApiOperation("根据id查询员工信息")
+    public Result<Employee> getById(@PathVariable Long id) {
+        Employee employee = employeeService.getById(id);
+        return Result.success(employee);
+    }
+
+    @PutMapping
+    @ApiOperation("编辑员工信息")
+    public Result update(@RequestBody EmployeeDTO employeeDTO) {
+        log.info("编辑员工信息：{}", employeeDTO);
+        employeeService.update(employeeDTO);
+        return Result.success();
     }
 }
