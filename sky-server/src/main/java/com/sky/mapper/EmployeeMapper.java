@@ -25,4 +25,6 @@ public interface EmployeeMapper {
 
 //分页查询
     Page<Employee> pageQuery(EmployeePageQueryDTO employeePgeQueryDTO);
+//根据主键动态修改SQL
+    void update(Employee employee);
 }

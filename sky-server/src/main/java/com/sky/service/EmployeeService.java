@@ -18,4 +18,7 @@ public interface EmployeeService {
     void save(EmployeeDTO employeeDTO);
 
     PageResult pageQuery(EmployeePageQueryDTO employeePgeQueryDTO);
+
+    //启用禁用员工账号
+    void startOrStop(Integer status, Long id);
 }

@@ -92,4 +92,14 @@ public class EmployeeController {
         return Result.success(pageResult);
     }
 
+    //员工状态禁用或启用
+    @PostMapping("/status/{status}")
+    @ApiOperation("员工状态禁用或启用")
+    public Result statetOrStop(@PathVariable Integer status,Long id)
+    {
+        log.info("员工状态禁用或启用：{},{}",status,id);
+        employeeService.startOrStop(status,id);
+        return Result.success();
+
+    }
 }
