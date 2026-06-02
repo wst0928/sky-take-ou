@@ -11,3 +11,7 @@ sky:
     access-key-id: LTAI5t6mpBQqEa6Ux8RbzKj2
     access-key-secret: 0kElRO1zgp4StV3RxForRsardXOsaW
     bucket-name: java-wa
+  pagehelper:
+    helper-dialect: mysql
+    reasonable: true
+    support-methods-arguments: true
