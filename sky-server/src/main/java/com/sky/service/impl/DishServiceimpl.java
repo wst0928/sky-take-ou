@@ -79,12 +79,43 @@ public class DishServiceimpl implements DishSercive {
             throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
         }
         //删除数据
-        for (Long id:ids)
-        {
-            dishMapper.deleteById(id);
-            //删除菜品关联的口味
-            dishFlavorMapper.deleteByDish(id);
-        }
+//        for (Long id:ids)
+//        {
+//            dishMapper.deleteById(id);
+//            //删除菜品关联的口味
+//            dishFlavorMapper.deleteByDish(id);
+//        }
+        //根据菜品id集合删除关联菜品数据和口味数据
+        dishMapper.deleteByIds(ids);
+        dishFlavorMapper.deleteByDishIds(ids);
 
+    }
+    public DishVO getByIdWithFlavor(Long id)
+    {
+        //根据id查询菜品数据
+        Dish dish=dishMapper.getById(id);
+        //根据菜品id查询口味数据
+        List<DishFlavor> dishFlavors=dishFlavorMapper.getByDishId(id);
+        //将查询的数据封装到vo
+        DishVO dishVO=new DishVO();
+        BeanUtils.copyProperties(dish,dishVO);
+        dishVO.setFlavors(dishFlavors);
+        return dishVO;
+
+    }
+
+    public void updateWithFlavor(DishDTO dishDTO)
+    {
+        Dish dish=new Dish();
+        BeanUtils.copyProperties(dishDTO,dish);
+        dishMapper.update(dish);
+        dishFlavorMapper.deleteByDish(dishDTO.getId());
+        List<DishFlavor> flavors = dishDTO.getFlavors();
+        if (flavors != null && flavors.size() > 0) {
+            flavors.forEach(dishFlavor -> {
+                dishFlavor.setDishId(dishDTO.getId());
+            });
+            dishFlavorMapper.insertBatch(flavors);
+        }
     }
 }
