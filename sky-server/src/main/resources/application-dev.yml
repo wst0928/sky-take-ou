@@ -15,3 +15,11 @@ sky:
     helper-dialect: mysql
     reasonable: true
     support-methods-arguments: true
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 0
+  wechat:
+    appid: wxc4bc2f79dc93e6b4
+    secret: 89ba7b0309073008ec4006237f5542cf
