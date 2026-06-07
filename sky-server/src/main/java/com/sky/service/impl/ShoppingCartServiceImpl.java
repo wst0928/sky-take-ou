@@ -28,10 +28,10 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
     private DishMapper dishMapper;
 
     @Autowired
-    private SetmealMapper setmealMapper;  // 改一下变量名
+    private SetmealMapper setmealMapper;
 
     @Override
-    public void addShoppongCart(ShoppingCartDTO shoppingCartDTO) {
+    public void addShoppingCart(ShoppingCartDTO shoppingCartDTO) {
         // 判断当前加入到购物车的商品是否存在
         ShoppingCart shoppingCart = new ShoppingCart();
         BeanUtils.copyProperties(shoppingCartDTO, shoppingCart);
@@ -45,10 +45,8 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
             ShoppingCart cart = list.get(0);
             cart.setNumber(cart.getNumber() + 1);
             shoppingCartMapper.updateNumberById(cart);
-            return;  // 👈 关键：更新完后直接返回，不再执行后面的插入
+            return;
         }
-
-        // 不存在则添加一条购物车数据（注意：这里用 else 或 return，不会执行到下面）
 
         // 判断当前添加的是菜品还是套餐
         Long dishId = shoppingCartDTO.getDishId();
@@ -70,5 +68,16 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
         shoppingCart.setNumber(1);
         shoppingCart.setCreateTime(LocalDateTime.now());
         shoppingCartMapper.insert(shoppingCart);
+    }
+
+    // 查看购物车
+    @Override
+    public List<ShoppingCart> showShoppingCart() {
+        Long userId = BaseContext.getCurrentId();
+        ShoppingCart shoppingCart = ShoppingCart.builder()
+                .userId(userId)
+                .build();
+        List<ShoppingCart> list = shoppingCartMapper.list(shoppingCart);
+        return list;
     }
 }
