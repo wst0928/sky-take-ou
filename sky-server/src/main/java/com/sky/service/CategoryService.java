@@ -2,7 +2,10 @@ package com.sky.service;
 
 import com.sky.dto.CategoryDTO;
 import com.sky.dto.CategoryPageQueryDTO;
+import com.sky.dto.ShoppingCartDTO;
+import com.sky.entity.AddressBook;
 import com.sky.entity.Category;
+import com.sky.entity.ShoppingCart;
 import com.sky.result.PageResult;
 import java.util.List;
 
@@ -46,4 +49,28 @@ public interface CategoryService {
      * @return
      */
     List<Category> list(Integer type);
+
+    interface AddressBookService {
+
+        List<AddressBook> list(AddressBook addressBook);
+
+        void save(AddressBook addressBook);
+
+        AddressBook getById(Long id);
+
+        void update(AddressBook addressBook);
+
+        void setDefault(AddressBook addressBook);
+
+        void deleteById(Long id);
+
+    }
+
+    interface ShoppingCartService {
+
+        void addShoppingCart(ShoppingCartDTO shoppingCartDTO);  // 改成正确的拼写
+
+        // 查看购物车
+        List<ShoppingCart> showShoppingCart();
+    }
 }
