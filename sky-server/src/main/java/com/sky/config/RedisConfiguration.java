@@ -1,6 +1,8 @@
 package com.sky.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,10 +26,15 @@ public class RedisConfiguration {
         // 设置key的序列化器为StringRedisSerializer
         redisTemplate.setKeySerializer(new StringRedisSerializer());
 
-        // 设置value的序列化器为Jackson2JsonRedisSerializer（支持Integer、String、Object等）
+        // 设置value的序列化器为Jackson2JsonRedisSerializer（支持LocalDateTime）
         Jackson2JsonRedisSerializer<Object> jackson2JsonRedisSerializer = new Jackson2JsonRedisSerializer<>(Object.class);
         ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL);
+
+        // 注册JavaTimeModule，支持LocalDateTime
+        objectMapper.registerModule(new JavaTimeModule());
+        // 禁用将日期序列化为时间戳
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+
         jackson2JsonRedisSerializer.setObjectMapper(objectMapper);
         redisTemplate.setValueSerializer(jackson2JsonRedisSerializer);
 

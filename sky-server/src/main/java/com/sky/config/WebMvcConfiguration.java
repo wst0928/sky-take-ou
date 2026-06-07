@@ -45,7 +45,8 @@ public class WebMvcConfiguration extends WebMvcConfigurationSupport {
         registry.addInterceptor(jwtTokenUserInterceptor)
                 .addPathPatterns("/user/**")
                 .excludePathPatterns("/user/user/login")
-                .excludePathPatterns("/user/shop/status");  // 注意这里原来是 /user/user/status，改成了 /user/shop/status
+                .excludePathPatterns("/user/shop/status")
+                .excludePathPatterns("/user/dish/list");  // 注意这里原来是 /user/user/status，改成了 /user/shop/status
     }
 
     /**

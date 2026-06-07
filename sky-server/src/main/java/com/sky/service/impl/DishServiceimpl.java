@@ -61,6 +61,7 @@ public class DishServiceimpl implements DishService {
         return new PageResult(page.getTotal(), page.getResult());
     }
 
+    @Override
     @Transactional
     public void deleteBatch(List<Long> ids) {
         // 判断是否是起售中的菜品
@@ -82,8 +83,6 @@ public class DishServiceimpl implements DishService {
 
     /**
      * 根据分类id查询菜品
-     * @param categoryId
-     * @return
      */
     @Override
     public List<Dish> list(Long categoryId) {
@@ -96,7 +95,6 @@ public class DishServiceimpl implements DishService {
 
     /**
      * 根据id修改菜品和口味
-     * @param dishDTO
      */
     @Override
     @Transactional
@@ -122,8 +120,6 @@ public class DishServiceimpl implements DishService {
 
     /**
      * 根据id查询菜品和对应的口味
-     * @param id
-     * @return
      */
     @Override
     public DishVO getByIdWithFlavor(Long id) {
@@ -134,11 +130,11 @@ public class DishServiceimpl implements DishService {
         dishVO.setFlavors(flavors);
         return dishVO;
     }
+
     /**
-     * 条件查询菜品和口味
-     * @param dish
-     * @return
+     * 条件查询菜品和口味（C端用）
      */
+    @Override
     public List<DishVO> listWithFlavor(Dish dish) {
         List<Dish> dishList = dishMapper.list(dish);
 
@@ -146,9 +142,9 @@ public class DishServiceimpl implements DishService {
 
         for (Dish d : dishList) {
             DishVO dishVO = new DishVO();
-            BeanUtils.copyProperties(d,dishVO);
+            BeanUtils.copyProperties(d, dishVO);
 
-            //根据菜品id查询对应的口味
+            // 根据菜品id查询对应的口味
             List<DishFlavor> flavors = dishFlavorMapper.getByDishId(d.getId());
 
             dishVO.setFlavors(flavors);
@@ -156,5 +152,18 @@ public class DishServiceimpl implements DishService {
         }
 
         return dishVOList;
+    }
+
+    /**
+     * 菜品起售、停售
+     */
+    @Override
+    @Transactional
+    public void startOrStop(Integer status, Long id) {
+        Dish dish = Dish.builder()
+                .id(id)
+                .status(status)
+                .build();
+        dishMapper.update(dish);
     }
 }
