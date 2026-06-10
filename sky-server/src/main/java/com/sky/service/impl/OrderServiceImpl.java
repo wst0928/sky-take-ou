@@ -4,8 +4,7 @@ import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.sky.constant.MessageConstant;
 import com.sky.context.BaseContext;
-import com.sky.dto.OrdersPageQueryDTO;
-import com.sky.dto.OrdersSubmitDTO;
+import com.sky.dto.*;
 import com.sky.entity.AddressBook;
 import com.sky.entity.OrderDetail;
 import com.sky.entity.Orders;
@@ -18,8 +17,10 @@ import com.sky.mapper.OrderDetailMapper;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.ShoppingCartMapper;
 import com.sky.service.OrderService;
+import com.sky.vo.OrderPaymentVO;
 import com.sky.vo.OrderSubmitVO;
 import com.sky.vo.OrderVO;
+import com.sky.websocket.WebSocketServer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,14 +29,14 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import com.sky.vo.OrderStatisticsVO;
-import com.sky.dto.OrdersCancelDTO;
-import com.sky.dto.OrdersConfirmDTO;
-import com.sky.dto.OrdersRejectionDTO;
 import com.sky.result.PageResult;
+import com.alibaba.fastjson.JSON;
 
 @Service
 @Slf4j
@@ -52,6 +53,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Autowired
     private ShoppingCartMapper shoppingCartMapper;
+
+    @Autowired
+    private WebSocketServer webSocketServer;
 
     @Override
     @Transactional
@@ -99,12 +103,32 @@ public class OrderServiceImpl implements OrderService {
         shoppingCartMapper.deleteByUserId(userId);
 
         // 封装VO返回结果
+        // 封装VO返回结果
         OrderSubmitVO orderSubmitVO = OrderSubmitVO.builder()
                 .id(orders.getId())
                 .orderTime(orders.getOrderTime())
                 .orderNumber(orders.getNumber())
                 .orderAmount(orders.getAmount())
                 .build();
+
+// 通过 WebSocket 向商家端推送新订单消息
+        try {
+            // 获取订单中的菜品名称（取前3个）
+            String dishNames = orderDetailList.stream()
+                    .limit(3)
+                    .map(OrderDetail::getName)
+                    .collect(Collectors.joining("、"));
+
+            // 拼接推送消息
+            String message = "您有新的订单！订单号：" + orders.getNumber() + "，菜品：" + dishNames;
+
+            // 发送给所有连接的商家端客户端
+            webSocketServer.sendToAllClient(message);
+
+            log.info("WebSocket推送新订单消息：{}", message);
+        } catch (Exception e) {
+            log.error("WebSocket推送失败：{}", e.getMessage());
+        }
 
         return orderSubmitVO;
     }
@@ -260,11 +284,7 @@ public class OrderServiceImpl implements OrderService {
      */
     @Override
     public void confirm(OrdersConfirmDTO ordersConfirmDTO) {
-        Orders orders = Orders.builder()
-                .id(ordersConfirmDTO.getId())
-                .status(Orders.CONFIRMED)
-                .build();
-        orderMapper.update(orders);
+        orderMapper.updateStatus(ordersConfirmDTO.getId(), Orders.CONFIRMED);
     }
 
     /**
@@ -401,5 +421,74 @@ public class OrderServiceImpl implements OrderService {
 
         // 将该订单对应的所有菜品信息拼接在一起
         return String.join("", orderDishList);
+    }
+
+    /**
+     * 模拟支付
+     * @param ordersPaymentDTO
+     * @return
+     */
+    @Override
+    public OrderPaymentVO payment(OrdersPaymentDTO ordersPaymentDTO) {
+        log.info("模拟支付，订单号：{}", ordersPaymentDTO.getOrderNumber());
+
+        // 直接调用支付成功处理
+        paySuccess(ordersPaymentDTO.getOrderNumber());
+
+        // 返回空的支付VO（模拟）
+        OrderPaymentVO orderPaymentVO = new OrderPaymentVO();
+        orderPaymentVO.setNonceStr("mock");
+        orderPaymentVO.setPackageStr("mock");
+        orderPaymentVO.setPaySign("mock");
+        orderPaymentVO.setSignType("mock");
+        orderPaymentVO.setTimeStamp("mock");
+        return orderPaymentVO;
+    }
+
+    /**
+     * 支付成功，更新订单状态
+     * @param orderNumber
+     */
+    @Transactional
+    public void paySuccess(String orderNumber) {
+        // 根据订单号查询订单
+        Orders orders = orderMapper.getByNumber(orderNumber);
+        if (orders == null) {
+            throw new RuntimeException("订单不存在");
+        }
+
+        // 更新订单状态：待付款(1) -> 待接单(2)
+        orders.setStatus(Orders.TO_BE_CONFIRMED);
+        // 更新支付状态：未支付(0) -> 已支付(1)
+        orders.setPayStatus(Orders.PAID);
+        // 记录支付完成时间
+        orders.setCheckoutTime(LocalDateTime.now());
+
+        orderMapper.update(orders);
+
+        log.info("订单支付成功，订单号：{}，状态更新为待接单", orderNumber);
+    }
+
+    /**
+     * 用户催单
+     */
+    @Override
+    public void reminder(Long id) {
+        // 查询订单
+        Orders orders = orderMapper.getById(id);
+        if (orders == null) {
+            throw new OrderBusinessException(MessageConstant.ORDER_NOT_FOUND);
+        }
+
+        // 通过 WebSocket 向商家端推送催单消息
+        Map<String, Object> map = new HashMap<>();
+        map.put("type", 2);  // 2 表示催单
+        map.put("orderId", orders.getId());
+        map.put("content", "订单号：" + orders.getNumber() + " 用户催单了！");
+
+        String json = JSON.toJSONString(map);
+        webSocketServer.sendToAllClient(json);
+
+        log.info("催单消息已推送，订单号：{}", orders.getNumber());
     }
 }

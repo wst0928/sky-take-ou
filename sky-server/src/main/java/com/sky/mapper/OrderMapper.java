@@ -28,4 +28,10 @@ public interface OrderMapper {
 
     @Select("select * from orders where status = #{status} and order_time < #{orderTime}")
     List<Orders> getBystatusAndOrderTimeLT(Integer status, LocalDateTime orderTime);
+
+    @Select("select * from orders where number = #{orderNumber}")
+    Orders getByNumber(String orderNumber);
+
+    @Update("update orders set status = #{status} where id = #{id}")
+    void updateStatus(Long id, Integer status);
 }
