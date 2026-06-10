@@ -1,0 +1,14 @@
+package com.sky.task;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import java.util.Date;
+
+@Component
+@Slf4j
+public class MyTask {
+    public void executeTask() {
+        log.info("定时任务启动:{}",new Date());
+    }
+}

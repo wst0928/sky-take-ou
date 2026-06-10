@@ -7,6 +7,9 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Select;
 import org.apache.ibatis.annotations.Update;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
 @Mapper
 public interface OrderMapper {
 
@@ -22,4 +25,7 @@ public interface OrderMapper {
 
     @Update("update orders set status = #{status}, pay_status = #{payStatus}, cancel_reason = #{cancelReason}, cancel_time = #{cancelTime} where id = #{id}")
     void update(Orders orders);
+
+    @Select("select * from orders where status = #{status} and order_time < #{orderTime}")
+    List<Orders> getBystatusAndOrderTimeLT(Integer status, LocalDateTime orderTime);
 }
