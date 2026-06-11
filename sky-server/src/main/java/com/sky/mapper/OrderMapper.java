@@ -21,14 +21,15 @@ public interface OrderMapper {
     @Select("select * from orders where id = #{id}")
     Orders getById(Long id);
 
-    @Select("select count(id) from orders where status = #{status}")
+    // 删除 @Select 注解，让 XML 中的 SQL 生效
+    // @Select("select count(id) from orders where status = #{status}")
     Integer countStatus(Integer status);
 
     @Update("update orders set status = #{status}, pay_status = #{payStatus}, cancel_reason = #{cancelReason}, cancel_time = #{cancelTime} where id = #{id}")
     void update(Orders orders);
 
     @Select("select * from orders where status = #{status} and order_time < #{orderTime}")
-    List<Orders> getBystatusAndOrderTimeLT(Integer status, LocalDateTime orderTime);
+    List<Orders> getByStatusAndOrderTimeLT(Integer status, LocalDateTime orderTime);
 
     @Select("select * from orders where number = #{orderNumber}")
     Orders getByNumber(String orderNumber);
@@ -36,7 +37,7 @@ public interface OrderMapper {
     @Update("update orders set status = #{status} where id = #{id}")
     void updateStatus(Long id, Integer status);
 
-    Double sumByMap(LocalDateTime beginTime, LocalDateTime endTime);
+    Double sumByMap(Map<String, Object> map);
 
-    Double sumByMap(Map map);
+    Integer countByMap(Map<String, Object> map);
 }
